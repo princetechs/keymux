@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  keymux:
+    build: .
+    image: keymux/keymux:latest
+    container_name: keymux-proxy
+    ports:
+      - "3000:3000"
+    environment:
+      # Required: Add your API keys here
+      - KEYS=${KEYS:-}
+      - OPENAI_KEYS=${OPENAI_KEYS:-}
+      - ANTHROPIC_KEYS=${ANTHROPIC_KEYS:-}
+      - GOOGLE_KEYS=${GOOGLE_KEYS:-}
+      
+      # Optional: Configuration
+      - PORT=3000
+      - HOST=0.0.0.0
+      - STRATEGY=${STRATEGY:-round-robin}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=${LOG_FORMAT:-text}
+      - DASHBOARD_ENABLED=${DASHBOARD_ENABLED:-true}
+      
+      # Optional: Dashboard authentication
+      - DASHBOARD_AUTH_ENABLED=${DASHBOARD_AUTH_ENABLED:-false}
+      - DASHBOARD_USERNAME=${DASHBOARD_USERNAME:-admin}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:-}
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+
+  # Optional: Prometheus monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: keymux-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    profiles:
+      - monitoring
+    depends_on:
+      - keymux
+
+  # Optional: Grafana dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: keymux-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana-data:/var/lib/grafana
+    profiles:
+      - monitoring
+    depends_on:
+      - prometheus
+
+volumes:
+  grafana-data:
+
+networks:
+  default:
+    name: keymux-network

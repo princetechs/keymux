@@ -1,0 +1,68 @@
+{
+  "name": "keymux",
+  "version": "0.1.0",
+  "description": "Lightweight multi-key API proxy for LLMs. Rotate keys, avoid rate limits, never go down.",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "keymux": "dist/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx --watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/",
+    "clean": "rm -rf dist/",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.9",
+    "commander": "^11.0.0",
+    "hono": "^4.0.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "keywords": [
+    "llm",
+    "proxy",
+    "api",
+    "load-balancer",
+    "openai",
+    "anthropic",
+    "gemini",
+    "rate-limit",
+    "key-rotation",
+    "nodejs"
+  ],
+  "author": "KeyMux Team <hello@keymux.dev>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/princetechs/keymux.git"
+  },
+  "bugs": {
+    "url": "https://github.com/princetechs/keymux/issues"
+  },
+  "homepage": "https://github.com/princetechs/keymux#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ]
+}
